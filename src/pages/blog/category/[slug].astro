@@ -1,0 +1,48 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostCard from '../../../components/PostCard.astro';
+import CategoryNav from '../../../components/CategoryNav.astro';
+import { getCategories, getPostsByCategory, type Category } from '../../../lib/sanity';
+
+export async function getStaticPaths() {
+	const categories = await getCategories();
+	return categories.map((category) => ({
+		params: { slug: category.slug },
+		props: { category, categories },
+	}));
+}
+
+const { category, categories } = Astro.props as { category: Category; categories: Category[] };
+const posts = await getPostsByCategory(category._id);
+---
+
+<Base title={`${category.title} · Journal`} description={category.description}>
+	<div class="blog">
+		<section class="page-header">
+			<div class="container">
+				<p class="eyebrow"><a href="/blog">The Journal</a> / Category</p>
+				<h1 class="display">{category.title}</h1>
+				{category.description && <p class="lede">{category.description}</p>}
+			</div>
+		</section>
+
+		<section class="container">
+			<CategoryNav categories={categories} active={category.slug} />
+			<div class="grid three">
+				{posts.map((post) => <PostCard post={post} />)}
+			</div>
+			{posts.length === 0 && <p class="muted">No posts in this category yet.</p>}
+		</section>
+	</div>
+</Base>
+
+<style>
+	.blog {
+		background: var(--bg-alt);
+		padding-bottom: 6rem;
+		min-height: 70vh;
+	}
+	.eyebrow a {
+		color: inherit;
+	}
+</style>

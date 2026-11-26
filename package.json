@@ -1,0 +1,45 @@
+{
+  "name": "astro-webgl",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "optimize:model": "node models-src/optimize.mjs",
+    "seed": "node seed/build-seed.mjs && sanity dataset import seed/seed.ndjson --dataset production --replace",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@sanity/astro": "^4.1.1",
+    "@sanity/client": "^8.17.0",
+    "@sanity/icons": "^5.4.0",
+    "@sanity/image-url": "^2.2.0",
+    "@sanity/vision": "^6.24.0",
+    "@sanity/visual-editing-standalone": "^2.0.4",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "astro": "^7.4.13",
+    "astro-portabletext": "^1.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^6.24.0",
+    "styled-components": "^6.6.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/three": "^0.187.0",
+    "meshoptimizer": "^1.1.1",
+    "sharp": "^0.35.5",
+    "wrangler": "^4.167.0"
+  }
+}

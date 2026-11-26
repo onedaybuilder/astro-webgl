@@ -1,0 +1,157 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { watches, formatPrice } from '../../data/watches';
+
+const specKeys = Object.keys(watches[0].specs);
+---
+
+<Base title="Watches" description="Compare the Horolo Summit, Tide and Field watches.">
+	<section class="page-header center">
+		<div class="container">
+			<h1 class="display">Watches</h1>
+			<p class="lede">Find the Horolo that fits the way you move.</p>
+		</div>
+	</section>
+
+	<section class="container">
+		<div class="grid three">
+			{
+				watches.map((w) => (
+					<article class="model">
+						<a href={`/watches/${w.slug}`} class="model-img">
+							<Image src={w.image} alt={w.name} widths={[300, 600]} sizes="(max-width: 800px) 80vw, 30vw" />
+						</a>
+						{w.isNew && <p class="new">New</p>}
+						<h2>{w.name}</h2>
+						<p class="muted">{w.summary}</p>
+						<p class="price">From {formatPrice(w.price)}</p>
+						<div class="actions">
+							<a class="btn" href={`/watches/${w.slug}`}>Learn more</a>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<h2 class="headline center">Compare models</h2>
+			<div class="table-wrap">
+				<table class="compare">
+					<thead>
+						<tr>
+							<th scope="col"><span class="visually-hidden">Specification</span></th>
+							{watches.map((w) => <th scope="col">{w.name}</th>)}
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">Price</th>
+							{watches.map((w) => <td>{formatPrice(w.price)}</td>)}
+						</tr>
+						{
+							specKeys.map((key) => (
+								<tr>
+									<th scope="row">{key}</th>
+									{watches.map((w) => <td>{w.specs[key]}</td>)}
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</section>
+
+	<section class="section alt">
+		<div class="container grid three perks">
+			<div class="card">
+				<h3>Free delivery & returns</h3>
+				<p class="muted">Free next-day delivery in the UK and 30 days to change your mind.</p>
+				<a class="link-arrow" href="/legal/returns">Returns policy</a>
+			</div>
+			<div class="card">
+				<h3>Pay monthly at 0% APR</h3>
+				<p class="muted">Spread the cost over 12 or 24 months, interest free. Subject to status.</p>
+				<a class="link-arrow" href="/legal/terms#6-payment">Finance terms</a>
+			</div>
+			<div class="card">
+				<h3>Trade in your old watch</h3>
+				<p class="muted">Get credit towards a new Horolo when you trade in an eligible smartwatch.</p>
+				<a class="link-arrow" href="/services#trade-in">How trade-in works</a>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.model {
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.model-img {
+		display: block;
+		background: var(--bg-alt);
+		border-radius: var(--radius);
+		padding: 2rem;
+		width: 100%;
+		margin-bottom: 1.5rem;
+	}
+	.model-img img {
+		width: 80%;
+		margin-inline: auto;
+		transition: transform 0.4s ease;
+	}
+	.model-img:hover img {
+		transform: scale(1.05);
+	}
+	.new {
+		color: #bf4800;
+		font-weight: 600;
+		font-size: 0.85rem;
+		margin: 0 0 0.25rem;
+	}
+	.model h2 {
+		font-size: 1.75rem;
+	}
+	.model .muted {
+		font-size: 0.95rem;
+		max-width: 32ch;
+	}
+	.price {
+		font-weight: 600;
+		margin: 0.5rem 0 0;
+	}
+	.table-wrap {
+		overflow-x: auto;
+		margin-top: 2.5rem;
+	}
+	.compare {
+		width: 100%;
+		border-collapse: collapse;
+		min-width: 640px;
+		font-size: 0.95rem;
+	}
+	.compare th,
+	.compare td {
+		padding: 1rem 0.75rem;
+		border-bottom: 1px solid var(--border);
+		text-align: left;
+		vertical-align: top;
+	}
+	.compare thead th {
+		font-size: 1.1rem;
+	}
+	.compare tbody th {
+		color: var(--text-muted);
+		font-weight: 500;
+		width: 20%;
+	}
+	.perks h3 {
+		font-size: 1.2rem;
+	}
+</style>

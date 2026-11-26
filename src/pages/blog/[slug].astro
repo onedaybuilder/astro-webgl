@@ -1,0 +1,135 @@
+---
+import { PortableText } from 'astro-portabletext';
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import PortableImage from '../../components/PortableImage.astro';
+import { getPosts, getPost, formatDate, urlFor, type Post, type PostSummary } from '../../lib/sanity';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return posts.map((p) => ({ params: { slug: p.slug }, props: { all: posts } }));
+}
+
+const { slug } = Astro.params;
+const { all } = Astro.props as { all: PostSummary[] };
+const post = (await getPost(slug!)) as Post;
+
+// "Keep reading": other posts that share a category, then the newest of the rest.
+const shared = new Set(post.categories?.map((c) => c.slug));
+const related = all
+	.filter((p) => p.slug !== post.slug)
+	.sort((a, b) => {
+		const score = (p: PostSummary) => (p.categories?.some((c) => shared.has(c.slug)) ? 1 : 0);
+		return score(b) - score(a);
+	})
+	.slice(0, 3);
+
+const components = { type: { image: PortableImage } };
+---
+
+<Base title={post.title} description={post.excerpt}>
+	<article>
+		<header class="container narrow post-head">
+			<p class="cats">
+				{post.categories?.map((c) => <a class="tag" href={`/blog/category/${c.slug}`}>{c.title}</a>)}
+			</p>
+			<h1 class="headline">{post.title}</h1>
+			{post.excerpt && <p class="lede">{post.excerpt}</p>}
+			<p class="byline muted">
+				{post.author && <span><strong>{post.author.name}</strong>{post.author.role && `, ${post.author.role}`}</span>}
+				<span>
+					<time datetime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+					{post.readingMinutes ? ` · ${Math.max(1, post.readingMinutes)} min read` : ''}
+				</span>
+			</p>
+		</header>
+
+		{
+			post.mainImage && (
+				<div class="container cover">
+					<img
+						src={urlFor(post.mainImage).width(1600).height(900).fit('crop').url()}
+						srcset={`${urlFor(post.mainImage).width(800).height(450).fit('crop').url()} 800w, ${urlFor(post.mainImage).width(1600).height(900).fit('crop').url()} 1600w`}
+						sizes="(max-width: 1120px) 100vw, 1120px"
+						alt={post.mainImage.alt ?? ''}
+						width="1600"
+						height="900"
+					/>
+				</div>
+			)
+		}
+
+		<div class="container narrow prose body">
+			<PortableText value={post.body} components={components} />
+		</div>
+
+		{
+			post.author?.bio && (
+				<aside class="container narrow author">
+					<p class="eyebrow">About the author</p>
+					<p>
+						<strong>{post.author.name}</strong> {post.author.bio}
+					</p>
+				</aside>
+			)
+		}
+	</article>
+
+	{
+		related.length > 0 && (
+			<section class="section alt">
+				<div class="container">
+					<h2 class="headline">Keep reading</h2>
+					<div class="grid three">
+						{related.map((p) => <PostCard post={p} />)}
+					</div>
+				</div>
+			</section>
+		)
+	}
+</Base>
+
+<style>
+	.post-head {
+		padding-top: clamp(3rem, 8vw, 5rem);
+		padding-bottom: 2rem;
+	}
+	.cats {
+		display: flex;
+		gap: 0.4rem;
+		flex-wrap: wrap;
+	}
+	.byline {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.5rem;
+		font-size: 0.95rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--border);
+		margin-top: 2rem;
+	}
+	.byline strong {
+		color: var(--text);
+	}
+	.cover img {
+		width: 100%;
+		border-radius: var(--radius);
+		background: var(--bg-alt);
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+	}
+	.body {
+		padding: 3rem 0 2rem;
+	}
+	.author {
+		padding: 1.5rem 0 5rem;
+		border-top: 1px solid var(--border);
+		color: var(--text-muted);
+	}
+	.author strong {
+		color: var(--text);
+	}
+	.section h2 {
+		margin-bottom: 2rem;
+	}
+</style>

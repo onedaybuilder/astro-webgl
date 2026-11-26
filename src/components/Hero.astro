@@ -1,0 +1,176 @@
+---
+import { Image } from 'astro:assets';
+// Rendered from watch.glb with the same camera as the 3D scene, so the swap is seamless.
+import poster from '../assets/watch/front.png';
+
+interface Props {
+	/** URL of the .glb model (content-hashed, from a `?url` import). */
+	modelUrl: string;
+}
+const { modelUrl } = Astro.props;
+
+// When the 3D viewer starts:
+//   'interaction': on the first pointer move, tap, scroll or key press (best Lighthouse score)
+//   'load': as soon as the page loads, like a normal embed
+const START_3D: 'interaction' | 'load' = 'load';
+// Show the still render until the first 3D frame is ready (and as the fallback on weak devices).
+const SHOW_POSTER = true;
+---
+
+<section class="hero">
+	<div class="copy">
+		<p class="eyebrow">New · Horolo Summit</p>
+		<h1>Built for the long way round.</h1>
+		<p class="lede">Titanium. Sapphire. Seventy-two hours of battery. Our most capable watch yet.</p>
+		<div class="actions">
+			<a class="btn" href="/watches/summit">Learn more</a>
+			<a class="link-arrow" href="/watches">Compare models</a>
+		</div>
+		<p class="price">From £799</p>
+	</div>
+
+	<div class="stage" data-model={modelUrl} data-start={START_3D}>
+		<!-- The still is the real content. The 3D canvas is an enhancement layered on top. -->
+		{
+			SHOW_POSTER && (
+				<Image
+					class="poster"
+					src={poster}
+					alt="Horolo Summit watch with a cream, orange and blue trail band"
+					widths={[400, 600, 800, 1000]}
+					sizes="(max-width: 800px) min(90vw, 480px), min(45vw, calc(100svh - 8rem))"
+					loading="eager"
+					fetchpriority="high"
+				/>
+			)
+		}
+		<canvas aria-hidden={SHOW_POSTER ? 'true' : undefined} aria-label={SHOW_POSTER ? undefined : '3D model of the Horolo Summit watch'} role={SHOW_POSTER ? undefined : 'img'}></canvas>
+	</div>
+</section>
+
+<script>
+	// "Facade" loading: the page ships only this small script. The 3D viewer (three.js, a
+	// Web Worker and the 2 MB model) loads on the visitor's first interaction, and only on
+	// devices that can render it smoothly. Everyone else keeps the still image.
+
+	const stage = document.querySelector<HTMLElement>('.hero .stage');
+
+	// Instant checks only. The GPU check (software rendering = no 3D) happens inside the
+	// Web Worker, because creating the first WebGL context can block for ~80 ms.
+	function canRender3D(): boolean {
+		const nav = navigator as Navigator & {
+			connection?: { saveData?: boolean; effectiveType?: string };
+			deviceMemory?: number;
+		};
+		if (nav.connection?.saveData) return false; // visitor asked to save data
+		if (/(^|-)2g$/.test(nav.connection?.effectiveType ?? '')) return false; // very slow network
+		if (nav.deviceMemory !== undefined && nav.deviceMemory < 4) return false; // low-end device
+		if (nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency < 4) return false;
+		return true;
+	}
+
+	if (stage) {
+		const modelUrl = stage.dataset.model!;
+		const triggers = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'] as const;
+
+		const activate = () => {
+			for (const t of triggers) removeEventListener(t, activate);
+			if (!canRender3D()) return;
+
+			// Wait until the hero is on screen (it usually already is).
+			const io = new IntersectionObserver(async ([entry]) => {
+				if (!entry.isIntersecting) return;
+				io.disconnect();
+				try {
+					// ~1 KB controller; it starts the model download and the rendering worker together.
+					const { mountWatch } = await import('../scripts/watch-viewer');
+					mountWatch(stage, { modelUrl, onReady: () => stage.classList.add('ready') });
+				} catch (err) {
+					console.warn('3D viewer unavailable; keeping the still image.', err);
+				}
+			});
+			io.observe(stage);
+		};
+
+		if (stage.dataset.start === 'load') activate();
+		else for (const t of triggers) addEventListener(t, activate, { passive: true });
+	}
+</script>
+
+<style>
+	.hero {
+		position: relative;
+		min-height: calc(100svh - 52px);
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: center;
+		gap: 2rem;
+		padding: 2rem max(1.25rem, calc((100% - var(--max)) / 2));
+		background: radial-gradient(circle at 72% 50%, #1d1d22 0%, #000 65%);
+		color: var(--text-on-dark);
+	}
+	.eyebrow {
+		color: #ff9f0a;
+	}
+	h1 {
+		font-size: clamp(2.75rem, 6.5vw, 5rem);
+		line-height: 1.02;
+		margin: 0 0 1rem;
+	}
+	.lede {
+		color: #a1a1a6;
+	}
+	.link-arrow {
+		color: #2997ff;
+	}
+	.price {
+		margin-top: 1.5rem;
+		color: #86868b;
+		font-size: 0.95rem;
+	}
+	.stage {
+		position: relative;
+		aspect-ratio: 1;
+		width: min(100%, calc(100svh - 8rem));
+		justify-self: center;
+	}
+	.poster,
+	canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		display: block;
+		transition: opacity 0.8s ease;
+	}
+	.poster {
+		object-fit: contain;
+		pointer-events: none;
+	}
+	canvas {
+		opacity: 0;
+	}
+	/* Once the first 3D frame is drawn, cross-fade from the still to the live model. */
+	.stage.ready canvas {
+		opacity: 1;
+	}
+	.stage.ready .poster {
+		opacity: 0;
+	}
+	@media (max-width: 800px) {
+		.hero {
+			grid-template-columns: 1fr;
+			text-align: center;
+			padding-top: 3rem;
+		}
+		.lede {
+			margin-inline: auto;
+		}
+		.actions {
+			justify-content: center;
+		}
+		.stage {
+			width: min(100%, 480px);
+		}
+	}
+</style>

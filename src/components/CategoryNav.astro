@@ -1,0 +1,48 @@
+---
+import type { Category } from '../lib/sanity';
+
+interface Props {
+	categories: Category[];
+	active?: string;
+}
+const { categories, active } = Astro.props;
+---
+
+<nav class="cat-nav" aria-label="Blog categories">
+	<a class:list={['tag', { active: !active }]} href="/blog" aria-current={!active ? 'page' : undefined}>All</a>
+	{
+		categories.map((c) => (
+			<a
+				class:list={['tag', { active: active === c.slug }]}
+				href={`/blog/category/${c.slug}`}
+				aria-current={active === c.slug ? 'page' : undefined}
+			>
+				{c.title}
+				{c.postCount != null && <span class="count">{c.postCount}</span>}
+			</a>
+		))
+	}
+</nav>
+
+<style>
+	.cat-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 2.5rem;
+	}
+	.cat-nav .tag {
+		background: #fff;
+		padding: 0.45rem 1rem;
+		font-size: 0.9rem;
+	}
+	.cat-nav .tag.active {
+		background: var(--text);
+		color: #fff;
+	}
+	.count {
+		opacity: 0.5;
+		margin-left: 0.35rem;
+		font-weight: 400;
+	}
+</style>

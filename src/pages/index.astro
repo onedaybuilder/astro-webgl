@@ -1,0 +1,278 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import PostCard from '../components/PostCard.astro';
+import { watches, renders, formatPrice } from '../data/watches';
+import { getPosts } from '../lib/sanity';
+// `?url` gives the built, content-hashed path (e.g. /_astro/watch.Ab12Cd.glb), so it can be cached forever.
+import modelUrl from '../assets/models/watch.glb?url';
+
+const latestPosts = await getPosts(3);
+const [summit, tide, field] = watches;
+---
+
+<Base darkNav>
+	<!-- No preload for the model: it's only fetched on first interaction (see Hero.astro). -->
+	<Hero modelUrl={modelUrl} />
+
+	<!-- Two-up product tiles -->
+	<section class="tiles">
+		<a class="tile light" href={`/watches/${tide.slug}`}>
+			<div class="tile-copy">
+				<h2>{tide.name}</h2>
+				<p class="tile-tag">{tide.tagline}</p>
+				<p class="tile-links"><span class="btn">Learn more</span><span class="link-arrow">Buy</span></p>
+			</div>
+			<Image src={tide.image} alt="" widths={[400, 800]} sizes="(max-width: 800px) 90vw, 45vw" />
+		</a>
+		<a class="tile dark" href={`/watches/${field.slug}`}>
+			<div class="tile-copy">
+				<h2>{field.name}</h2>
+				<p class="tile-tag">{field.tagline}</p>
+				<p class="tile-links"><span class="btn">Learn more</span><span class="link-arrow">Buy</span></p>
+			</div>
+			<Image src={field.image} alt="" widths={[400, 800]} sizes="(max-width: 800px) 90vw, 45vw" />
+		</a>
+	</section>
+
+	<!-- Feature banner -->
+	<section class="section alt banner">
+		<div class="container banner-grid">
+			<div>
+				<p class="eyebrow">Precision engineering</p>
+				<h2 class="headline">Sapphire, raised to the edge.</h2>
+				<p class="lede">
+					A flat sapphire crystal sits inside a raised titanium rim, so the display stays protected from scrapes on
+					rock, rope and everything in between.
+				</p>
+				<div class="actions"><a class="link-arrow" href={`/watches/${summit.slug}`}>Explore Horolo Summit</a></div>
+			</div>
+			<Image src={renders.closeup} alt="Close-up of the Horolo Summit display" widths={[500, 1000]} sizes="(max-width: 800px) 90vw, 50vw" />
+		</div>
+	</section>
+
+	<!-- Stats -->
+	<section class="section">
+		<div class="container center">
+			<h2 class="headline">Numbers that go the distance.</h2>
+			<div class="grid four stats">
+				<div><strong>72 h</strong><span>battery life</span></div>
+				<div><strong>3000</strong><span>nits peak brightness</span></div>
+				<div><strong>100 m</strong><span>water resistance</span></div>
+				<div><strong>61 g</strong><span>titanium case</span></div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Lineup -->
+	<section class="section alt">
+		<div class="container">
+			<div class="center">
+				<h2 class="headline">Which Horolo is right for you?</h2>
+				<p class="lede">Three watches. One standard of craft.</p>
+			</div>
+			<div class="grid three lineup">
+				{
+					watches.map((w) => (
+						<a class="card lineup-card" href={`/watches/${w.slug}`}>
+							{w.isNew && <span class="new">New</span>}
+							<Image src={w.image} alt="" widths={[300, 600]} sizes="(max-width: 800px) 80vw, 30vw" />
+							<h3>{w.name}</h3>
+							<p class="muted">{w.tagline}</p>
+							<p class="price">From {formatPrice(w.price)}</p>
+							<span class="btn">Learn more</span>
+						</a>
+					))
+				}
+			</div>
+			<p class="center"><a class="link-arrow" href="/watches">Compare all models</a></p>
+		</div>
+	</section>
+
+	<!-- Services teaser -->
+	<section class="section dark">
+		<div class="container banner-grid reverse">
+			<Image src={renders.side} alt="Side view of the watch showing the action button" widths={[500, 1000]} sizes="(max-width: 800px) 90vw, 50vw" />
+			<div>
+				<p class="eyebrow">Horolo Care</p>
+				<h2 class="headline">Looked after. For life.</h2>
+				<p class="lede">
+					Every Horolo comes with two years of cover, free battery service and access to our workshop in London.
+					Add Horolo Care+ for accidental damage, too.
+				</p>
+				<div class="actions"><a class="btn" href="/services">Explore services</a></div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Journal -->
+	<section class="section alt">
+		<div class="container">
+			<div class="journal-head">
+				<div>
+					<p class="eyebrow">The Journal</p>
+					<h2 class="headline">Stories from the field.</h2>
+				</div>
+				<a class="link-arrow" href="/blog">Read the Journal</a>
+			</div>
+			<div class="grid three">
+				{latestPosts.map((post) => <PostCard post={post} />)}
+			</div>
+		</div>
+	</section>
+
+	<!-- Closing CTA -->
+	<section class="section">
+		<div class="container center">
+			<h2 class="display">Time to go further.</h2>
+			<p class="lede">Free delivery, free returns within 30 days, and 0% finance on every watch.</p>
+			<div class="actions">
+				<a class="btn" href="/watches">Shop watches</a>
+				<a class="link-arrow" href="/contact">Talk to a specialist</a>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.tiles {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px;
+		padding: 12px;
+	}
+	.tile {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		padding-top: 3rem;
+		min-height: 580px;
+		overflow: hidden;
+		color: inherit;
+	}
+	.tile:hover {
+		text-decoration: none;
+	}
+	.tile.light {
+		background: var(--bg-alt);
+	}
+	.tile.dark {
+		background: #000;
+		color: var(--text-on-dark);
+	}
+	.tile h2 {
+		font-size: clamp(2rem, 3.5vw, 2.6rem);
+		margin-bottom: 0.25rem;
+	}
+	.tile-tag {
+		font-size: 1.2rem;
+		margin: 0 0 1rem;
+	}
+	.tile-links {
+		display: flex;
+		gap: 1.25rem;
+		align-items: center;
+		justify-content: center;
+		color: var(--accent);
+	}
+	.tile.dark .tile-links {
+		color: #2997ff;
+	}
+	.tile img {
+		width: min(80%, 420px);
+		margin-top: auto;
+		transition: transform 0.6s ease;
+	}
+	.tile:hover img {
+		transform: scale(1.04);
+	}
+
+	.banner-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 3rem;
+		align-items: center;
+	}
+
+	.stats {
+		margin-top: 3rem;
+	}
+	.stats div {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+	.stats strong {
+		font-size: clamp(2.5rem, 5vw, 3.5rem);
+		letter-spacing: -0.03em;
+		background: linear-gradient(90deg, #ff9f0a, #ff375f);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+	.stats span {
+		color: var(--text-muted);
+	}
+
+	.lineup {
+		margin: 3rem 0 2rem;
+	}
+	.lineup-card {
+		position: relative;
+		text-align: center;
+		color: inherit;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		transition: transform 0.25s ease;
+	}
+	.lineup-card:hover {
+		text-decoration: none;
+		transform: translateY(-4px);
+	}
+	.lineup-card img {
+		width: 75%;
+		margin-bottom: 1rem;
+	}
+	.lineup-card h3 {
+		font-size: 1.5rem;
+		margin-bottom: 0.25rem;
+	}
+	.lineup-card .price {
+		font-weight: 600;
+		margin: 0.5rem 0 1.25rem;
+	}
+	.new {
+		position: absolute;
+		top: 1.5rem;
+		left: 1.5rem;
+		color: #bf4800;
+		font-size: 0.8rem;
+		font-weight: 600;
+	}
+
+	.journal-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: end;
+		gap: 1rem;
+		margin-bottom: 2rem;
+		flex-wrap: wrap;
+	}
+
+	@media (max-width: 800px) {
+		.tiles,
+		.banner-grid {
+			grid-template-columns: 1fr;
+		}
+		.banner-grid.reverse > :first-child {
+			order: 2;
+		}
+		.tile {
+			min-height: 480px;
+		}
+	}
+</style>

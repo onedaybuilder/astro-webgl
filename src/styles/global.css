@@ -1,0 +1,247 @@
+:root {
+	--bg: #ffffff;
+	--bg-alt: #f5f5f7;
+	--bg-dark: #000000;
+	--text: #1d1d1f;
+	--text-muted: #6e6e73;
+	--text-on-dark: #f5f5f7;
+	--accent: #0071e3;
+	--accent-hover: #0077ed;
+	--border: #d2d2d7;
+	--radius: 22px;
+	--max: 1120px;
+	--font: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-font-smoothing: antialiased;
+	scroll-behavior: smooth;
+}
+
+body {
+	margin: 0;
+	font-family: var(--font);
+	color: var(--text);
+	background: var(--bg);
+	line-height: 1.5;
+	font-size: 17px;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+}
+
+a {
+	color: var(--accent);
+	text-decoration: none;
+}
+a:hover {
+	text-decoration: underline;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+	margin: 0 0 0.5em;
+	font-weight: 600;
+}
+
+.container {
+	width: min(100% - 2.5rem, var(--max));
+	margin-inline: auto;
+}
+.container.narrow {
+	max-width: 760px;
+}
+
+.section {
+	padding: clamp(4rem, 10vw, 7rem) 0;
+}
+.section.alt {
+	background: var(--bg-alt);
+}
+.section.dark {
+	background: var(--bg-dark);
+	color: var(--text-on-dark);
+}
+.section.dark .muted {
+	color: #a1a1a6;
+}
+
+.eyebrow {
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	font-weight: 600;
+	color: var(--text-muted);
+	margin: 0 0 0.75rem;
+}
+
+.display {
+	font-size: clamp(2.5rem, 6vw, 4.5rem);
+}
+.headline {
+	font-size: clamp(2rem, 4.5vw, 3.25rem);
+}
+.lede {
+	font-size: clamp(1.1rem, 2vw, 1.4rem);
+	color: var(--text-muted);
+	max-width: 40ch;
+}
+.center {
+	text-align: center;
+}
+.center .lede {
+	margin-inline: auto;
+}
+.muted {
+	color: var(--text-muted);
+}
+
+.btn {
+	display: inline-block;
+	padding: 0.7rem 1.4rem;
+	border-radius: 999px;
+	background: var(--accent);
+	color: #fff;
+	font-size: 1rem;
+	border: 1px solid transparent;
+	cursor: pointer;
+	font-family: inherit;
+}
+.btn:hover {
+	background: var(--accent-hover);
+	text-decoration: none;
+}
+.btn.ghost {
+	background: transparent;
+	color: var(--accent);
+	border-color: var(--accent);
+}
+.btn.ghost:hover {
+	background: var(--accent);
+	color: #fff;
+}
+.link-arrow::after {
+	content: ' ›';
+}
+.actions {
+	display: flex;
+	gap: 1.25rem;
+	align-items: center;
+	flex-wrap: wrap;
+	margin-top: 1.5rem;
+}
+.center .actions {
+	justify-content: center;
+}
+
+.grid {
+	display: grid;
+	gap: 1.25rem;
+}
+.grid.two {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+.grid.three {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+.grid.four {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.card {
+	background: var(--bg);
+	border-radius: var(--radius);
+	padding: 2rem;
+}
+.section.alt .card {
+	background: #fff;
+}
+.card.alt {
+	background: var(--bg-alt);
+}
+
+/* Long-form text: blog posts, legal pages */
+.prose {
+	font-size: 1.0625rem;
+	line-height: 1.7;
+}
+.prose h2 {
+	font-size: 1.6rem;
+	margin-top: 2.5em;
+}
+.prose h3 {
+	font-size: 1.25rem;
+	margin-top: 2em;
+}
+.prose p,
+.prose ul,
+.prose ol {
+	margin: 0 0 1.25em;
+}
+.prose li {
+	margin-bottom: 0.4em;
+}
+.prose blockquote {
+	margin: 2em 0;
+	padding-left: 1.25rem;
+	border-left: 3px solid var(--border);
+	font-size: 1.25rem;
+	color: var(--text-muted);
+}
+.prose table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 0 0 1.5em;
+	font-size: 0.95rem;
+}
+.prose th,
+.prose td {
+	text-align: left;
+	padding: 0.6rem 0.5rem;
+	border-bottom: 1px solid var(--border);
+	vertical-align: top;
+}
+
+.page-header {
+	padding: clamp(4rem, 9vw, 6rem) 0 clamp(2rem, 5vw, 3rem);
+}
+
+.tag {
+	display: inline-block;
+	font-size: 0.8rem;
+	font-weight: 600;
+	padding: 0.25rem 0.7rem;
+	border-radius: 999px;
+	background: var(--bg-alt);
+	color: var(--text);
+}
+a.tag:hover {
+	background: var(--border);
+	text-decoration: none;
+}
+.tag.active {
+	background: var(--text);
+	color: #fff;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}

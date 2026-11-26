@@ -1,0 +1,222 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { watches, formatPrice, type Watch } from '../../data/watches';
+
+export function getStaticPaths() {
+	return watches.map((watch) => ({ params: { slug: watch.slug }, props: { watch } }));
+}
+
+const { watch } = Astro.props as { watch: Watch };
+const others = watches.filter((w) => w.slug !== watch.slug);
+---
+
+<Base title={watch.name} description={watch.summary}>
+	<div class="subnav">
+		<div class="container subnav-inner">
+			<strong>{watch.name}</strong>
+			<div>
+				<a href="#overview">Overview</a>
+				<a href="#specs">Tech specs</a>
+				<a class="btn small" href="/contact">Buy</a>
+			</div>
+		</div>
+	</div>
+
+	<section class="section product-hero" id="overview">
+		<div class="container center">
+			{watch.isNew && <p class="eyebrow new">New</p>}
+			<h1 class="display">{watch.name}</h1>
+			<p class="lede">{watch.tagline}</p>
+			<p class="price">From {formatPrice(watch.price)} or {formatPrice(Math.ceil(watch.price / 24))}/mo. for 24 mo.*</p>
+			<Image src={watch.image} alt={watch.name} widths={[500, 900, 1200]} sizes="(max-width: 800px) 90vw, 600px" class="hero-img" loading="eager" />
+		</div>
+	</section>
+
+	<section class="section alt">
+		<div class="container">
+			<p class="intro">{watch.summary}</p>
+			<div class="grid two highlights">
+				{
+					watch.highlights.map((h) => (
+						<div class="card">
+							<h3>{h.title}</h3>
+							<p class="muted">{h.body}</p>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<h2 class="headline center">Every angle, considered.</h2>
+			<div class="gallery">
+				{
+					watch.gallery.map((img, i) => (
+						<div class="shot">
+							<Image src={img} alt={`${watch.name}, view ${i + 1}`} widths={[400, 800]} sizes="(max-width: 800px) 45vw, 25vw" />
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="section alt" id="specs">
+		<div class="container narrow">
+			<h2 class="headline">Tech specs</h2>
+			<dl class="specs">
+				{
+					Object.entries(watch.specs).map(([k, v]) => (
+						<div>
+							<dt>{k}</dt>
+							<dd>{v}</dd>
+						</div>
+					))
+				}
+			</dl>
+			<p class="footnote muted">
+				* Finance example based on 24 monthly payments at 0% APR, subject to status. Battery life varies by use and
+				settings. Water resistance is not permanent and may decrease over time.
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<h2 class="headline center">You might also like</h2>
+			<div class="grid two others">
+				{
+					others.map((w) => (
+						<a class="card alt other" href={`/watches/${w.slug}`}>
+							<Image src={w.image} alt="" widths={[300, 600]} sizes="200px" />
+							<div>
+								<h3>{w.name}</h3>
+								<p class="muted">{w.tagline}</p>
+								<span class="link-arrow">Learn more</span>
+							</div>
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.subnav {
+		position: sticky;
+		top: 52px;
+		z-index: 40;
+		background: rgba(255, 255, 255, 0.85);
+		backdrop-filter: saturate(180%) blur(20px);
+		border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+	}
+	.subnav-inner {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		height: 52px;
+	}
+	.subnav-inner strong {
+		font-size: 1.15rem;
+	}
+	.subnav-inner div {
+		display: flex;
+		gap: 1.25rem;
+		align-items: center;
+		font-size: 0.85rem;
+	}
+	.subnav-inner a:not(.btn) {
+		color: var(--text);
+	}
+	.btn.small {
+		padding: 0.25rem 0.8rem;
+		font-size: 0.8rem;
+	}
+	.new {
+		color: #bf4800;
+	}
+	.price {
+		color: var(--text-muted);
+	}
+	.hero-img {
+		width: min(100%, 600px);
+		margin: 2rem auto 0;
+	}
+	.intro {
+		font-size: clamp(1.4rem, 3vw, 2rem);
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		line-height: 1.3;
+		max-width: 28ch;
+		margin: 0 0 3rem;
+	}
+	.highlights h3 {
+		font-size: 1.35rem;
+	}
+	.gallery {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 1rem;
+		margin-top: 2.5rem;
+	}
+	.shot {
+		background: var(--bg-alt);
+		border-radius: var(--radius);
+		padding: 1rem;
+		aspect-ratio: 1;
+		display: grid;
+		place-items: center;
+	}
+	.specs {
+		margin: 2rem 0;
+	}
+	.specs div {
+		display: grid;
+		grid-template-columns: 200px 1fr;
+		gap: 1rem;
+		padding: 1rem 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.specs dt {
+		font-weight: 600;
+	}
+	.specs dd {
+		margin: 0;
+		color: var(--text-muted);
+	}
+	.footnote {
+		font-size: 0.8rem;
+	}
+	.others {
+		margin-top: 2rem;
+	}
+	.other {
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+		color: inherit;
+	}
+	.other:hover {
+		text-decoration: none;
+	}
+	.other img {
+		width: 140px;
+		flex-shrink: 0;
+	}
+	@media (max-width: 760px) {
+		.gallery {
+			grid-template-columns: 1fr 1fr;
+		}
+		.specs div {
+			grid-template-columns: 1fr;
+			gap: 0.25rem;
+		}
+		.subnav-inner a:not(.btn) {
+			display: none;
+		}
+	}
+</style>

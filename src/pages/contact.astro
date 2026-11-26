@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Contact" description="Get in touch with the Horolo team.">
+	<section class="page-header">
+		<div class="container contact">
+			<div>
+				<p class="eyebrow">Contact</p>
+				<h1 class="headline">How can we help?</h1>
+				<p class="muted">We reply to every message within one working day.</p>
+
+				<dl class="details">
+					<div><dt>Sales</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+					<div><dt>Support</dt><dd><a href={`mailto:${site.support}`}>{site.support}</a></dd></div>
+					<div><dt>Phone</dt><dd><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a><br /><span class="muted">Every day, 8am–8pm</span></dd></div>
+					<div><dt>Studio</dt><dd>{site.address.map((l) => <>{l}<br /></>)}</dd></div>
+				</dl>
+			</div>
+
+			<form class="card alt" id="contact-form">
+				<label>
+					Name
+					<input name="name" autocomplete="name" required />
+				</label>
+				<label>
+					Email
+					<input name="email" type="email" autocomplete="email" required />
+				</label>
+				<label>
+					Topic
+					<select name="topic">
+						<option>Buying a watch</option>
+						<option>Order or delivery</option>
+						<option>Repair or warranty</option>
+						<option>Press</option>
+						<option>Something else</option>
+					</select>
+				</label>
+				<label>
+					Message
+					<textarea name="message" rows="5" required></textarea>
+				</label>
+				<button class="btn" type="submit">Send message</button>
+				<p class="form-note muted" role="status" aria-live="polite">
+					This is a demo form. Messages are not sent anywhere.
+				</p>
+			</form>
+		</div>
+	</section>
+</Base>
+
+<script>
+	const form = document.getElementById('contact-form') as HTMLFormElement | null;
+	form?.addEventListener('submit', (e) => {
+		e.preventDefault();
+		const note = form.querySelector('.form-note')!;
+		note.textContent = 'Thanks! In a real site your message would be on its way. (Demo only: nothing was sent.)';
+		form.reset();
+	});
+</script>
+
+<style>
+	.contact {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: clamp(2rem, 6vw, 5rem);
+		align-items: start;
+	}
+	.details {
+		margin: 2rem 0 0;
+	}
+	.details div {
+		display: grid;
+		grid-template-columns: 90px 1fr;
+		gap: 1rem;
+		padding: 1rem 0;
+		border-top: 1px solid var(--border);
+	}
+	.details dt {
+		font-weight: 600;
+	}
+	.details dd {
+		margin: 0;
+	}
+	form {
+		display: grid;
+		gap: 1rem;
+	}
+	label {
+		display: grid;
+		gap: 0.35rem;
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+	input,
+	select,
+	textarea {
+		font: inherit;
+		font-weight: 400;
+		padding: 0.75rem 0.9rem;
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		background: #fff;
+	}
+	input:focus,
+	select:focus,
+	textarea:focus {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+		border-color: transparent;
+	}
+	button {
+		justify-self: start;
+	}
+	.form-note {
+		font-size: 0.85rem;
+		margin: 0;
+	}
+	@media (max-width: 800px) {
+		.contact {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

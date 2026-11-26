@@ -1,0 +1,172 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { renders } from '../data/watches';
+
+const services = [
+	{
+		id: 'care',
+		eyebrow: 'Included with every watch',
+		title: 'Care & servicing',
+		body: 'Every Horolo is covered for two years against manufacturing defects. Within that time we will also replace the battery free of charge if it holds less than 80% of its original capacity, and pressure-test the case so it stays water resistant.',
+		points: ['Two-year limited warranty', 'Free battery service when capacity drops below 80%', 'Annual seal and pressure test', 'Software support for at least six years'],
+		image: renders.front,
+	},
+	{
+		id: 'care-plus',
+		eyebrow: 'Optional cover',
+		title: 'Horolo Care+',
+		body: 'Extend your cover to four years and add protection against accidental damage, from a cracked crystal to a dented case. Claims are handled by our own workshop, not a third party.',
+		points: ['Up to two accidental damage claims a year', 'Express replacement within 2 working days', '£29 excess for screen damage, £79 for other damage', 'Cancel at any time'],
+		image: renders.closeup,
+	},
+	{
+		id: 'repair',
+		eyebrow: 'Workshop',
+		title: 'Repairs',
+		body: 'Our London workshop repairs Horolo watches of any age, in warranty or not. Book online and post your watch to us in a free, insured repair pack, or drop it in at the studio.',
+		points: ['Free insured shipping both ways', 'Fixed-price quotes before any work starts', 'Typical turnaround of 5 working days', 'Genuine parts only'],
+		image: renders.side,
+	},
+	{
+		id: 'trade-in',
+		eyebrow: 'Upgrade',
+		title: 'Trade-in',
+		body: 'Trade in an eligible smartwatch from any brand and get credit towards a new Horolo. Anything that is not eligible for credit, we will recycle responsibly for free.',
+		points: ['Instant online estimate', 'Credit applied at checkout', 'Data wiped to industry standards', 'Free recycling for every device'],
+		image: renders.band,
+	},
+];
+
+const steps = [
+	{ n: '01', title: 'Tell us what’s wrong', body: 'Describe the issue online or by phone. Most problems can be fixed remotely in a few minutes.' },
+	{ n: '02', title: 'Send it in', body: 'We email a prepaid label and post you a padded repair pack within 24 hours.' },
+	{ n: '03', title: 'Approve your quote', body: 'Our technicians inspect the watch and send a fixed price. Warranty repairs are free.' },
+	{ n: '04', title: 'Back on your wrist', body: 'Repaired, tested and returned by insured courier, usually within five working days.' },
+];
+---
+
+<Base title="Services" description="Warranty, Horolo Care+, repairs and trade-in.">
+	<section class="page-header center">
+		<div class="container">
+			<p class="eyebrow">Services</p>
+			<h1 class="display">We’ve got you covered.</h1>
+			<p class="lede">From the day you unbox it to the day you pass it on, here’s how we look after your Horolo.</p>
+		</div>
+	</section>
+
+	<nav class="container chips" aria-label="Services on this page">
+		{services.map((s) => <a class="tag" href={`#${s.id}`}>{s.title}</a>)}
+	</nav>
+
+	{
+		services.map((s, i) => (
+			<section class:list={['section', { alt: i % 2 === 0 }]} id={s.id}>
+				<div class:list={['container', 'service', { flip: i % 2 === 1 }]}>
+					<div>
+						<p class="eyebrow">{s.eyebrow}</p>
+						<h2 class="headline">{s.title}</h2>
+						<p class="muted body">{s.body}</p>
+						<ul class="checks">
+							{s.points.map((p) => <li>{p}</li>)}
+						</ul>
+					</div>
+					<Image src={s.image} alt="" widths={[400, 800]} sizes="(max-width: 800px) 80vw, 40vw" />
+				</div>
+			</section>
+		))
+	}
+
+	<section class="section dark">
+		<div class="container">
+			<h2 class="headline center">How a repair works</h2>
+			<ol class="grid four steps">
+				{
+					steps.map((s) => (
+						<li>
+							<span class="n">{s.n}</span>
+							<h3>{s.title}</h3>
+							<p class="muted">{s.body}</p>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container center">
+			<h2 class="headline">Need help now?</h2>
+			<p class="lede">Our specialists are available seven days a week, 8am to 8pm.</p>
+			<div class="actions">
+				<a class="btn" href="/contact">Contact support</a>
+				<a class="link-arrow" href="/legal/returns">Returns & refunds</a>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.chips {
+		display: flex;
+		gap: 0.5rem;
+		justify-content: center;
+		flex-wrap: wrap;
+		margin-bottom: 3rem;
+	}
+	.service {
+		display: grid;
+		grid-template-columns: 1.1fr 1fr;
+		gap: 3rem;
+		align-items: center;
+	}
+	.service.flip > :first-child {
+		order: 2;
+	}
+	.service img {
+		width: min(100%, 420px);
+		margin-inline: auto;
+	}
+	.body {
+		max-width: 52ch;
+	}
+	.checks {
+		list-style: none;
+		padding: 0;
+		margin: 1.5rem 0 0;
+	}
+	.checks li {
+		padding: 0.6rem 0 0.6rem 1.75rem;
+		border-top: 1px solid var(--border);
+		position: relative;
+	}
+	.checks li::before {
+		content: '✓';
+		position: absolute;
+		left: 0;
+		color: #30d158;
+		font-weight: 700;
+	}
+	.steps {
+		list-style: none;
+		padding: 0;
+		margin: 3rem 0 0;
+	}
+	.n {
+		font-size: 0.85rem;
+		color: #ff9f0a;
+		font-weight: 600;
+	}
+	.steps h3 {
+		font-size: 1.2rem;
+		margin-top: 0.5rem;
+	}
+	@media (max-width: 800px) {
+		.service {
+			grid-template-columns: 1fr;
+		}
+		.service.flip > :first-child {
+			order: 0;
+		}
+	}
+</style>

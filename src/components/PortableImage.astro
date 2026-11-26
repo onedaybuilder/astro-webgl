@@ -1,0 +1,38 @@
+---
+import { urlFor } from '../lib/sanity';
+
+// Rendered by <PortableText> for `image` blocks inside a post body.
+const { node } = Astro.props;
+---
+
+{
+	node?.asset && (
+		<figure>
+			<img
+				src={urlFor(node).width(1400).url()}
+				srcset={`${urlFor(node).width(700).url()} 700w, ${urlFor(node).width(1400).url()} 1400w`}
+				sizes="(max-width: 760px) 100vw, 760px"
+				alt={node.alt ?? ''}
+				loading="lazy"
+			/>
+			{node.caption && <figcaption>{node.caption}</figcaption>}
+		</figure>
+	)
+}
+
+<style>
+	figure {
+		margin: 2.5em 0;
+	}
+	img {
+		width: 100%;
+		border-radius: 18px;
+		background: var(--bg-alt);
+	}
+	figcaption {
+		font-size: 0.85rem;
+		color: var(--text-muted);
+		margin-top: 0.6rem;
+		text-align: center;
+	}
+</style>

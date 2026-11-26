@@ -1,0 +1,103 @@
+---
+import { footerNav, site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+	<div class="container">
+		<p class="note">
+			Horolo is a fictional brand created for a demo website. Products, prices, people and policies on this site
+			are sample content. The 3D watch model is
+			<a href="https://sketchfab.com/3d-models/apple-watch-ultra-2-f33263c457664b43909200c5ed5e6fa2">“Apple Watch Ultra 2”</a>
+			by <a href="https://sketchfab.com/Polyman_3D">polyman</a>, licensed under
+			<a href="http://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a>.
+		</p>
+
+		<div class="columns">
+			{
+				footerNav.map((col) => (
+					<div>
+						<h3>{col.title}</h3>
+						<ul>
+							{col.links.map((l) => (
+								<li>
+									<a href={l.href}>{l.label}</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
+		</div>
+
+		<div class="bottom">
+			<p>Copyright © {year} {site.name} Ltd. All rights reserved.</p>
+			<p class="legal-links">
+				<a href="/legal/privacy">Privacy Policy</a>
+				<a href="/legal/terms">Terms of Use</a>
+				<a href="/legal/cookies">Cookies</a>
+				<a href="/contact">Contact</a>
+			</p>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		background: var(--bg-alt);
+		color: var(--text-muted);
+		font-size: 0.78rem;
+		padding: 2rem 0 1.5rem;
+	}
+	a {
+		color: inherit;
+	}
+	a:hover {
+		color: var(--text);
+	}
+	.note {
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--border);
+		margin: 0 0 1.5rem;
+		line-height: 1.6;
+	}
+	.note a {
+		text-decoration: underline;
+	}
+	.columns {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+		gap: 1.5rem;
+	}
+	h3 {
+		font-size: 0.78rem;
+		color: var(--text);
+		letter-spacing: 0;
+		margin-bottom: 0.75rem;
+	}
+	ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	li {
+		margin-bottom: 0.5rem;
+	}
+	.bottom {
+		display: flex;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 2rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--border);
+	}
+	.bottom p {
+		margin: 0;
+	}
+	.legal-links {
+		display: flex;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+</style>

@@ -1,0 +1,119 @@
+---
+import { formatDate, urlFor, type PostSummary } from '../lib/sanity';
+
+interface Props {
+	post: PostSummary;
+	featured?: boolean;
+}
+const { post, featured = false } = Astro.props;
+const href = `/blog/${post.slug}`;
+---
+
+<article class:list={['post-card', { featured }]}>
+	<a class="media" href={href} tabindex="-1" aria-hidden="true">
+		{
+			post.mainImage ? (
+				<img
+					src={urlFor(post.mainImage).width(featured ? 1200 : 700).height(featured ? 800 : 500).fit('crop').url()}
+					alt=""
+					loading="lazy"
+					width={featured ? 1200 : 700}
+					height={featured ? 800 : 500}
+				/>
+			) : (
+				<div class="placeholder" />
+			)
+		}
+	</a>
+	<div class="body">
+		<p class="cats">
+			{post.categories?.map((c) => <a class="tag" href={`/blog/category/${c.slug}`}>{c.title}</a>)}
+		</p>
+		<h3><a href={href}>{post.title}</a></h3>
+		{post.excerpt && <p class="excerpt">{post.excerpt}</p>}
+		<p class="meta">
+			<time datetime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+			{post.readingMinutes ? <span> · {Math.max(1, post.readingMinutes)} min read</span> : null}
+		</p>
+	</div>
+</article>
+
+<style>
+	.post-card {
+		background: #fff;
+		border-radius: var(--radius);
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+		transition: transform 0.25s ease, box-shadow 0.25s ease;
+	}
+	.post-card:hover {
+		transform: translateY(-3px);
+		box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+	}
+	.media img,
+	.placeholder {
+		width: 100%;
+		aspect-ratio: 7 / 5;
+		object-fit: cover;
+		background: linear-gradient(135deg, #e8e8ed, #f5f5f7);
+	}
+	.body {
+		padding: 1.5rem 1.5rem 1.75rem;
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+	}
+	.cats {
+		display: flex;
+		gap: 0.4rem;
+		flex-wrap: wrap;
+		margin: 0 0 0.9rem;
+	}
+	h3 {
+		font-size: 1.3rem;
+		line-height: 1.25;
+	}
+	h3 a {
+		color: var(--text);
+	}
+	.excerpt {
+		color: var(--text-muted);
+		font-size: 0.98rem;
+		margin: 0 0 1rem;
+	}
+	.meta {
+		margin: auto 0 0;
+		font-size: 0.85rem;
+		color: var(--text-muted);
+	}
+	.featured {
+		display: grid;
+		grid-template-columns: 1.3fr 1fr;
+	}
+	.featured .media img {
+		height: 100%;
+		aspect-ratio: auto;
+		min-height: 320px;
+	}
+	.featured .body {
+		padding: clamp(1.5rem, 4vw, 3rem);
+		justify-content: center;
+	}
+	.featured h3 {
+		font-size: clamp(1.6rem, 3vw, 2.2rem);
+	}
+	.featured .meta {
+		margin-top: 0.5rem;
+	}
+	@media (max-width: 760px) {
+		.featured {
+			grid-template-columns: 1fr;
+		}
+		.featured .media img {
+			min-height: 0;
+			aspect-ratio: 7 / 5;
+		}
+	}
+</style>

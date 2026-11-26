@@ -1,0 +1,109 @@
+---
+import Base from './Base.astro';
+
+const legalPages = [
+	{ href: '/legal/terms', label: 'Terms & Conditions' },
+	{ href: '/legal/privacy', label: 'Privacy Policy' },
+	{ href: '/legal/cookies', label: 'Cookie Policy' },
+	{ href: '/legal/returns', label: 'Returns Policy' },
+	{ href: '/legal/accessibility', label: 'Accessibility' },
+];
+
+// Markdown pages pass their frontmatter in as `frontmatter`.
+const { frontmatter } = Astro.props;
+const { title, description, updated } = frontmatter;
+const path = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<Base title={title} description={description}>
+	<div class="container legal">
+		<aside>
+			<p class="eyebrow">Legal</p>
+			<nav aria-label="Legal pages">
+				<ul>
+					{
+						legalPages.map((p) => (
+							<li>
+								<a href={p.href} aria-current={path === p.href ? 'page' : undefined}>
+									{p.label}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+		</aside>
+
+		<article>
+			<header>
+				<h1 class="headline">{title}</h1>
+				{updated && <p class="muted">Last updated {updated}</p>}
+				<p class="demo">
+					Sample content for a fictional company. This text is not legal advice and should be reviewed by a qualified
+					lawyer before use on a real website.
+				</p>
+			</header>
+			<div class="prose">
+				<slot />
+			</div>
+		</article>
+	</div>
+</Base>
+
+<style>
+	.legal {
+		display: grid;
+		grid-template-columns: 220px 1fr;
+		gap: clamp(2rem, 6vw, 5rem);
+		padding: clamp(3rem, 8vw, 5rem) 0 6rem;
+	}
+	aside nav {
+		position: sticky;
+		top: 80px;
+	}
+	aside ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	aside li a {
+		display: block;
+		padding: 0.4rem 0;
+		color: var(--text-muted);
+		font-size: 0.95rem;
+	}
+	aside li a[aria-current='page'] {
+		color: var(--text);
+		font-weight: 600;
+	}
+	article {
+		max-width: 720px;
+	}
+	header {
+		margin-bottom: 2.5rem;
+	}
+	.demo {
+		font-size: 0.85rem;
+		background: #fff8e6;
+		border: 1px solid #f5d98b;
+		color: #6b5200;
+		padding: 0.75rem 1rem;
+		border-radius: 12px;
+	}
+	.prose :global(h2:first-child) {
+		margin-top: 0;
+	}
+	@media (max-width: 800px) {
+		.legal {
+			grid-template-columns: 1fr;
+		}
+		aside nav {
+			position: static;
+		}
+		aside ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.25rem 1rem;
+		}
+	}
+</style>

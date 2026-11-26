@@ -1,0 +1,284 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { renders } from '../data/watches';
+
+const timeline = [
+	{ year: '2014', title: 'A workbench in Clerkenwell', body: 'Two former instrument makers start repairing dive computers from a shared workshop above a bike shop.' },
+	{ year: '2016', title: 'The first prototype', body: 'Frustrated by fitness trackers that died halfway up a mountain, they build their own: a chunky steel case with a week of battery.' },
+	{ year: '2018', title: 'Horolo One', body: 'Our first production watch ships to 4,000 backers. Every one is assembled and tested by hand in London.' },
+	{ year: '2020', title: 'Going titanium', body: 'We move to grade 5 titanium cases, cutting weight by 40% without giving up strength.' },
+	{ year: '2022', title: 'Horolo Tide', body: 'A dive-certified watch built with input from commercial divers and the RNLI volunteers who test it every winter.' },
+	{ year: '2024', title: 'Carbon neutral', body: 'Our workshop and logistics become carbon neutral, verified by an independent auditor.' },
+	{ year: '2026', title: 'Horolo Summit', body: 'Our most capable watch yet: 72 hours of battery, a 3000-nit display and the toughest case we have ever made.' },
+];
+
+const values = [
+	{ title: 'Built to last', body: 'We design every watch to be repaired, not replaced. Batteries, crystals and buttons can all be swapped by our workshop, and we stock parts for at least ten years after a model is discontinued.' },
+	{ title: 'Honest numbers', body: 'Our battery and durability figures come from real-world testing, not lab conditions. If a number only holds up in airplane mode, we say so.' },
+	{ title: 'Private by default', body: 'Your health data stays on your watch and phone unless you choose to share it. We do not sell data, and we never will.' },
+	{ title: 'Made with care', body: 'Final assembly and quality control happen in London. We pay the real Living Wage and publish our supplier list every year.' },
+];
+
+const team = [
+	{ name: 'Maya Lindqvist', role: 'Co-founder & Chief Executive' },
+	{ name: 'Tomás Herrera', role: 'Co-founder & Head of Engineering' },
+	{ name: 'Priya Natarajan', role: 'Director of Design' },
+	{ name: 'Owen Fairclough', role: 'Head of Workshop' },
+	{ name: 'Ines Duarte', role: 'Head of Health Science' },
+	{ name: 'Sam Okafor', role: 'Customer Experience Lead' },
+];
+
+const initials = (name: string) =>
+	name
+		.split(' ')
+		.map((p) => p[0])
+		.join('');
+---
+
+<Base title="About" description="The story, values and people behind Horolo.">
+	<section class="page-header">
+		<div class="container narrow">
+			<p class="eyebrow">About Horolo</p>
+			<h1 class="display">We make watches for people who keep going.</h1>
+			<p class="lede">
+				Horolo started with a simple frustration: smart watches that gave up before we did. A decade later, we’re a
+				team of 140 engineers, designers and watchmakers who still believe a watch should outlast the adventure.
+			</p>
+		</div>
+	</section>
+
+	<section class="container">
+		<div class="banner">
+			<Image src={renders.tilt} alt="Horolo Summit on its trail band" widths={[600, 1200]} sizes="(max-width: 800px) 90vw, 50vw" />
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container narrow prose">
+			<h2>Our story</h2>
+			<p>
+				In 2014, Maya Lindqvist and Tomás Herrera were spending their weekends fixing dive computers for friends from a
+				rented bench in Clerkenwell. The work was steady, but the same complaint kept coming up: the devices people
+				relied on most were the ones least likely to survive a hard week outdoors.
+			</p>
+			<p>
+				So they started sketching. The first Horolo prototype was a heavy, slightly lopsided steel case with a
+				monochrome display and a battery that lasted a full week. It was not pretty, but it worked, and it made the
+				journey up Ben Nevis and back on a single charge in February sleet.
+			</p>
+			<p>
+				Two years later, a crowdfunding campaign put the Horolo One on 4,000 wrists. Every one was assembled, tested and
+				packed by hand in London. Many of those first watches are still in use today, and we still service them.
+			</p>
+			<blockquote>“If it can’t be repaired, it isn’t finished.” That sentence has been taped above the workshop bench since day one.</blockquote>
+			<p>
+				Today Horolo designs three watches, runs its own repair workshop and ships to more than 40 countries. We have
+				grown, but the principle hasn’t changed: build fewer things, and build them properly.
+			</p>
+
+			<h2>How we design</h2>
+			<p>
+				Every Horolo begins as a list of problems, not features. Our design team spends weeks with mountain guides,
+				open-water swimmers, nurses on night shifts and commuters who just want to get through the day without a
+				charger. The watches we build are the answers to their problems.
+			</p>
+			<p>
+				That means we often leave things out. If a feature costs a day of battery life and most people won’t use it,
+				it doesn’t ship. If a material looks good in a render but scratches on a climbing rope, we find another one.
+			</p>
+			<h3>Testing in the real world</h3>
+			<p>
+				Before a watch goes into production, more than 300 testers wear pre-release units for six months. They swim,
+				climb, cycle, sleep and work in them. We compare their data with laboratory measurements and fix the gaps.
+				Only then do we publish battery and durability figures.
+			</p>
+		</div>
+	</section>
+
+	<section class="section alt">
+		<div class="container">
+			<h2 class="headline center">What we believe</h2>
+			<div class="grid two values">
+				{
+					values.map((v) => (
+						<div class="card">
+							<h3>{v.title}</h3>
+							<p class="muted">{v.body}</p>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container narrow">
+			<h2 class="headline">A decade in the making</h2>
+			<ol class="timeline">
+				{
+					timeline.map((t) => (
+						<li>
+							<span class="year">{t.year}</span>
+							<div>
+								<h3>{t.title}</h3>
+								<p class="muted">{t.body}</p>
+							</div>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+
+	<section class="section dark">
+		<div class="container">
+			<div class="grid four stats">
+				<div><strong>140</strong><span class="muted">people across London and Lisbon</span></div>
+				<div><strong>40+</strong><span class="muted">countries we ship to</span></div>
+				<div><strong>96%</strong><span class="muted">of repairs completed in 5 days</span></div>
+				<div><strong>10 yrs</strong><span class="muted">of parts for every model</span></div>
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<h2 class="headline center">Leadership</h2>
+			<div class="grid three team">
+				{
+					team.map((p) => (
+						<div class="person">
+							<div class="avatar" aria-hidden="true">{initials(p.name)}</div>
+							<h3>{p.name}</h3>
+							<p class="muted">{p.role}</p>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="section alt">
+		<div class="container narrow prose">
+			<h2>Sustainability</h2>
+			<p>
+				Our workshop and logistics have been carbon neutral since 2024, and we are working towards net zero across our
+				supply chain by 2032. We publish a full impact report each spring.
+			</p>
+			<ul>
+				<li>Cases use at least 90% recycled titanium.</li>
+				<li>Packaging is 100% fibre-based and plastic-free.</li>
+				<li>Bands are woven from 60% recycled polyester.</li>
+				<li>We take back any Horolo, at any age, for free repair or recycling.</li>
+			</ul>
+			<h2>Careers</h2>
+			<p>
+				We are always looking for curious engineers, careful watchmakers and patient support specialists. If that
+				sounds like you, <a href="/contact">get in touch</a>.
+			</p>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.banner {
+		background: var(--bg-alt);
+		border-radius: var(--radius);
+		display: grid;
+		place-items: center;
+		padding: 3rem 1rem;
+	}
+	.banner img {
+		width: min(100%, 520px);
+	}
+	.values {
+		margin-top: 2.5rem;
+	}
+	.values h3 {
+		font-size: 1.35rem;
+	}
+	.timeline {
+		list-style: none;
+		padding: 0;
+		margin: 2.5rem 0 0;
+		border-left: 2px solid var(--border);
+	}
+	.timeline li {
+		display: grid;
+		grid-template-columns: 90px 1fr;
+		gap: 1rem;
+		padding: 0 0 2rem 1.5rem;
+		position: relative;
+	}
+	.timeline li::before {
+		content: '';
+		position: absolute;
+		left: -7px;
+		top: 0.35rem;
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		background: var(--accent);
+	}
+	.year {
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.timeline h3 {
+		font-size: 1.15rem;
+		margin-bottom: 0.25rem;
+	}
+	.timeline p {
+		margin: 0;
+	}
+	.stats {
+		text-align: center;
+	}
+	.stats div {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+	.stats strong {
+		font-size: clamp(2.5rem, 5vw, 3.25rem);
+		letter-spacing: -0.03em;
+	}
+	.team {
+		margin-top: 2.5rem;
+	}
+	.person {
+		text-align: center;
+	}
+	.avatar {
+		width: 96px;
+		height: 96px;
+		border-radius: 50%;
+		margin: 0 auto 1rem;
+		display: grid;
+		place-items: center;
+		font-size: 1.6rem;
+		font-weight: 600;
+		color: #fff;
+		background: linear-gradient(135deg, #ff9f0a, #ff375f);
+	}
+	.person:nth-child(3n + 2) .avatar {
+		background: linear-gradient(135deg, #64d2ff, #0071e3);
+	}
+	.person:nth-child(3n + 3) .avatar {
+		background: linear-gradient(135deg, #30d158, #0a84ff);
+	}
+	.person h3 {
+		font-size: 1.15rem;
+		margin-bottom: 0.15rem;
+	}
+	.person p {
+		margin: 0;
+	}
+	@media (max-width: 600px) {
+		.timeline li {
+			grid-template-columns: 1fr;
+			gap: 0.25rem;
+		}
+	}
+</style>

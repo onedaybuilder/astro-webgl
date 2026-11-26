@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import { getPosts, getCategories } from '../../lib/sanity';
+
+const [posts, categories] = await Promise.all([getPosts(), getCategories()]);
+const [featured, ...rest] = posts;
+---
+
+<Base title="Journal" description="Stories, guides and news from the Horolo team.">
+	<div class="blog">
+		<section class="page-header">
+			<div class="container">
+				<p class="eyebrow">The Journal</p>
+				<h1 class="display">Stories from the field.</h1>
+				<p class="lede">Guides, product news and dispatches from the people who wear Horolo the hardest.</p>
+			</div>
+		</section>
+
+		<section class="container list">
+			<CategoryNav categories={categories} />
+			{featured && <PostCard post={featured} featured />}
+			<div class="grid three">
+				{rest.map((post) => <PostCard post={post} />)}
+			</div>
+			{posts.length === 0 && <p class="muted">No posts yet. Add some in the <a href="/studio">Studio</a>.</p>}
+		</section>
+	</div>
+</Base>
+
+<style>
+	.blog {
+		background: var(--bg-alt);
+		padding-bottom: 6rem;
+	}
+	.list :global(.featured) {
+		margin-bottom: 1.25rem;
+	}
+</style>
